@@ -1,0 +1,24 @@
+﻿version:  "3.9"
+services:
+  resume-ui:
+    build: .
+    ports:
+      - 8000:8000
+    environment:
+      - TEMPLATES_DIR=/data/templates
+      - OUTPUT_DIR=/data/output
+      - ARCHIVE_DIR=/data/text_pack_archive
+      - CANDIDATE_PREFIX=Your_Name
+      # Optional security: enable a token for LAN
+      # - AUTH_TOKEN=changeme
+      # Footer / attribution overrides
+      # - FOOTER_ENABLED=true
+      # - AUTHOR_NAME=Jesse Schauer
+      # - AUTHOR_SITE=https://JesseSchauer.com
+      # - AUTHOR_GITHUB=https://github.com/fromtheboonies
+      # - AUTHOR_LINKEDIN=https://www.linkedin.com/in/jesse-schauer/
+    volumes:
+      - ./templates:/data/templates:ro
+      - ./output:/data/output
+      - ./text_pack_archive:/data/text_pack_archive
+    restart: unless-stopped

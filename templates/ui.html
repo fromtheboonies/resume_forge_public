@@ -1,0 +1,103 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Resume Forge</title>
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 24px; }
+      textarea { width: 100%; min-height: 300px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      label { display:block; margin: 12px 0 6px; font-weight: 600; }
+      select, input[type="text"] { width: 100%; padding: 8px; }
+      .row { max-width: 900px; }
+      button { padding: 10px 16px; margin-top: 12px; }
+      .note { color: #555; font-size: 0.9em; }
+    </style>
+  </head>
+  <body>
+    <div class="row">
+      <h2>Generate Tailored Resume</h2>
+      <form id="genForm" method="post" action="/generate" onsubmit="return true;">
+        <label for="template_name">Template</label>
+        <select name="template_name" id="template_name" required>
+          {% for t in templates %}
+          <option value="{{ t }}">{{ t }}</option>
+          {% endfor %}
+        </select>
+
+        {% if auth_enabled %}
+        <label for="token">Access Token</label>
+        <input type="text" id="token" name="token" placeholder="Enter AUTH_TOKEN" />
+        <div class="note">Required because server has AUTH_TOKEN set. Alternatively, send X-Auth-Token header.</div>
+        {% endif %}
+
+        <label for="json_text">Text Pack JSON</label>
+        <textarea id="json_text" name="json_text" placeholder='{"company":"Acme","position":"Senior Engineer",...}' required></textarea>
+
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button type="submit">Generate</button>
+          <button type="button" id="btnPreview">Preview</button>
+          <button type="button" id="btnSample">Sample</button>
+        </div>
+      </form>
+
+      <div id="preview" style="margin-top:24px; padding-top:12px; border-top:1px solid #ddd;"></div>
+
+      <script>
+        const btn = document.getElementById('btnPreview');
+        const form = document.getElementById('genForm');
+        const preview = document.getElementById('preview');
+        const btnSample = document.getElementById('btnSample');
+        btn?.addEventListener('click', async () => {
+          const data = new FormData(form);
+          // Only send fields required by /preview
+          const payload = new URLSearchParams();
+          if (data.get('json_text')) payload.append('json_text', data.get('json_text'));
+          if (data.get('token')) payload.append('token', data.get('token'));
+          try {
+            preview.innerHTML = '<em>Generating preview…</em>';
+            const res = await fetch('/preview', { method: 'POST', body: payload });
+            if (!res.ok) {
+              const txt = await res.text();
+              preview.innerHTML = `<div style="color:#c00">Preview failed: ${txt}</div>`;
+              return;
+            }
+            const html = await res.text();
+            preview.innerHTML = html;
+            preview.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          } catch (e) {
+            preview.innerHTML = `<div style="color:#c00">Preview error: ${e}</div>`;
+          }
+        });
+
+        btnSample?.addEventListener('click', async () => {
+          try {
+            const res = await fetch('/sample');
+            if (!res.ok) {
+              alert('Could not load sample text pack');
+              return;
+            }
+            const txt = await res.text();
+            const ta = document.getElementById('json_text');
+            if (ta) ta.value = txt;
+            // Auto-trigger a preview after loading sample
+            btn?.click();
+          } catch (e) {
+            alert('Error loading sample: ' + e);
+          }
+        });
+      </script>
+    </div>
+  </body>
+  {% if footer_enabled %}
+  <footer style="margin: 24px; margin-top: 12px; color: #555; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;">
+    <hr style="border:none;border-top:1px solid #eee; margin-bottom:8px;" />
+    <small>
+      Built by
+      {% if author_site %}<a href="{{ author_site }}" target="_blank" rel="noopener">{{ author_name }}</a>{% else %}{{ author_name }}{% endif %}
+      · <a href="{{ author_github }}" target="_blank" rel="noopener">GitHub</a>
+      · <a href="{{ author_linkedin }}" target="_blank" rel="noopener">LinkedIn</a>
+    </small>
+  </footer>
+  {% endif %}
+  </html>
