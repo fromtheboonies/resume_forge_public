@@ -75,6 +75,11 @@ Create a .docx with paragraphs containing placeholders (one per paragraph):
 
 Lines beginning with -  render as bullets.
 
+Template tips:
+- Add your own placeholders freely: any `[KEY]` present in the template but missing from the supplied JSON will be removed automatically during generation. This keeps the final document clean without empty markers.
+- Arrays vs strings: array values render as bullet lists; strings render as paragraphs. Legacy lines starting with `- ` are also supported and preserved.
+- Formatting comes from the template: inserted text inherits the paragraph style and font settings from the placeholder paragraph. Control fonts, sizes, spacing, and alignment in the DOCX template itself (e.g., TITLE_HEADER is centered; TECH_PROFICIENCY_APPENDIX uses smaller text/tighter spacing).
+
 ## Folders
 
 - templates/ - includes a sanitized sample .docx
