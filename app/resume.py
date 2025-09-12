@@ -172,6 +172,22 @@ def _lines_to_html(lines, *, small: bool = False, center: bool = False) -> str:
     return "".join(parts)
 
 
+def _label_for(key: str) -> str:
+    friendly = {
+        "TITLE_HEADER": "",
+        "SUMMARY": "Summary",
+        "TECHNICAL_SKILLS": "Technical Skills",
+        "EXPERIENCE": "Experience",
+        "PROJECTS": "Projects",
+        "EDUCATION": "Education",
+        "TECH_PROFICIENCY_APPENDIX": "Tech Proficiency Appendix",
+    }
+    if key in friendly:
+        return friendly[key]
+    # Fallback: Title Case replacing underscores
+    return key.replace("_", " ").title()
+
+
 def preview_html_from_json(json_text: str) -> str:
     data = json.loads(json_text)
     work = dict(data)
@@ -190,19 +206,34 @@ def preview_html_from_json(json_text: str) -> str:
         ".preview .center { text-align: center; }\n",
         ".preview ul { margin: 0.25rem 1.25rem; }\n",
         ".preview p { margin: 0.25rem 0 1em 0; }\n",
+        ".preview .section { margin-top: 1rem; padding-top: 0.5rem; border-top: 1px solid #e6e6e6; }\n",
+        ".preview .section h3 { margin: 0 0 0.5rem 0; font-size: 1.05rem; letter-spacing: 0.2px; }\n",
         "</style>\n",
         "<div class=\"preview\">\n",
     ]
 
     # Preserve JSON key order for rendering
     for key, value in work.items():
-        lines = str(value or "").split("\n")
+        # Support arrays rendering as bullets; strings as paragraphs
+        if isinstance(value, list) and all(isinstance(x, str) for x in value):
+            lines = [f"- {x}" if not x.startswith("- ") else x for x in value]
+        else:
+            lines = str(value or "").split("\n")
+
         if key == "TITLE_HEADER":
+            # Render title prominently without section label
             html_parts.append(_lines_to_html(lines, center=True))
-        elif key == "TECH_PROFICIENCY_APPENDIX":
+            continue
+
+        label = _label_for(key)
+        html_parts.append('<div class="section">')
+        if label:
+            html_parts.append(f"<h3>{htmllib.escape(label)}</h3>")
+        if key == "TECH_PROFICIENCY_APPENDIX":
             html_parts.append(_lines_to_html(lines, small=True))
         else:
             html_parts.append(_lines_to_html(lines))
+        html_parts.append("</div>")
 
     html_parts.append("</div>")
     return "".join(html_parts)
