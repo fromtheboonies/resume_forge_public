@@ -6,7 +6,8 @@ from fastapi import FastAPI, Form, Request, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.templating import Jinja2Templates
 
-from .resume import generate_from_json_text, preview_html_from_json
+from .resume import preview_html_from_json
+from core.runner import render_from_textpack
 
 
 def pick_dir(primary: str, fallback: str) -> Path:
@@ -75,12 +76,22 @@ def generate(request: Request, json_text: str = Form(...), template_name: str = 
         raise HTTPException(status_code=400, detail="Template not found")
 
     try:
-        filename, _ = generate_from_json_text(
-            template_path=template_path,
-            json_text=json_text,
-            output_dir=OUTPUT_DIR,
-            archive_dir=ARCHIVE_DIR,
+        # Parse JSON once and call the shared core runner
+        data = None
+        try:
+            data = __import__("json").loads(json_text)
+        except Exception as e:
+            raise HTTPException(status_code=400, detail=f"Invalid JSON: {e}")
+
+        out_path = render_from_textpack(
+            textpack_dict=data,
+            template_path=str(template_path),
+            output_dir=str(OUTPUT_DIR),
+            candidate_prefix=os.getenv("CANDIDATE_PREFIX", "Your_Name"),
+            archive_dir=os.getenv("TEXTPACK_ARCHIVE_DIR", str(ARCHIVE_DIR)),
+            validate_schema=True,
         )
+        filename = Path(out_path).name
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Failed to generate: {e}")
 
