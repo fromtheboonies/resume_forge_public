@@ -12,6 +12,9 @@ Generate a DOCX resume from a pasted JSON  text pack using a minimal web UI.
 - API: archives JSON, generates DOCX with python-docx
 - Dockerized: access from any device on your LAN
 
+![Resume Forge demo – paste sample, preview, generate](assets/demo.gif)
+<sub>Demo: Sample → Preview → Generate (.docx)</sub>
+
 ## Quick Start (Docker)
 
 `
