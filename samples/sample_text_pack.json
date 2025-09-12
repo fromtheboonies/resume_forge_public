@@ -5,6 +5,11 @@
   "SUMMARY": "Impact-focused engineer with 8+ years building reliable APIs, data flows, and automation. Comfortable across design → delivery, emphasizes clarity and iteration.",
   "TECHNICAL_SKILLS": "- Languages: Python, TypeScript, SQL\n- Frameworks: FastAPI, Flask, React\n- Infra: Docker, Terraform, AWS\n- Data: Postgres, Redis, Airflow",
   "EXPERIENCE": "- Led migration to FastAPI microservice architecture; reduced response latency 35%\n- Built docx generation pipeline using python-docx and templating\n- Drove infra-as-code adoption with Terraform and GitHub Actions",
+  "OTHER_EXPERIENCE": [
+    "Mentored 5+ junior engineers; hosted tech talks on API design and testing",
+    "Organized quarterly hackathons; fostered cross-team collaboration",
+    "Volunteered as coding instructor for local non-profit; taught Python basics to 20+ students"
+  ],
   "PROJECTS": "- Resume Automation: JSON→DOCX generator with web UI and Docker\n- Data Sync Tool: Reliable file watcher + incremental sync to S3",
   "EDUCATION": "B.S. in Computer Science — Your University",
   "TECH_PROFICIENCY_APPENDIX": "- Python: typing, asyncio, packaging, pytest\n- Web: FastAPI, REST, OpenAPI, auth\n- AWS: ECS, S3, CloudWatch\n- CI/CD: GitHub Actions, Docker, compose\n- Docs/Collab: ADRs, READMEs, lightweight RFCs"
