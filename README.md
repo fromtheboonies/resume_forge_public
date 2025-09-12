@@ -30,6 +30,28 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 `
 
+## CLI
+
+Install requirements and run the CLI to render from a JSON text pack:
+
+`
+pip install -r requirements.txt
+python -m cli render samples/sample_text_pack.json -t templates/Sample_Resume_Template.docx -o output --prefix "Your_Name" --archive text_pack_archive
+`
+
+Or, after installing via a package build, use the `rforge` entry point:
+
+`
+rforge render PACK.json -t templates/Sample_Resume_Template.docx -o output/ --prefix "Your_Name" --archive text_pack_archive --no-validate
+`
+
+Flags:
+- `-t/--template` PATH (required)
+- `-o/--output-dir` PATH (required)
+- `--prefix` TEXT (optional; defaults to env `CANDIDATE_PREFIX`)
+- `--archive` PATH (optional; defaults to env `TEXTPACK_ARCHIVE_DIR`)
+- `--no-validate` (optional; disables permissive schema checks)
+
 ## Configuration
 
 - CANDIDATE_PREFIX: filename prefix for generated DOCX (default: Your_Name).
@@ -72,4 +94,3 @@ Built by Jesse Schauer
 - LinkedIn: https://www.linkedin.com/in/jesse-schauer/
 
 License: MIT (see LICENSE)
-
