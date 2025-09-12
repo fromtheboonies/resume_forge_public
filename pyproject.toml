@@ -1,0 +1,12 @@
+[project]
+name = "resume-forge-public"
+version = "0.0.0"
+requires-python = ">=3.11"
+description = "Public template: JSON -> DOCX resume generator (FastAPI + CLI)"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Jesse Schauer" }]
+
+[project.scripts]
+rforge = "cli:app"
+
